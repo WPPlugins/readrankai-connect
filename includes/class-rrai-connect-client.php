@@ -125,10 +125,12 @@ class RRAI_Connect_Client {
 		if ( $out['ok'] && get_option( self::AUTH_OPTION ) !== $mode ) {
 			update_option( self::AUTH_OPTION, $mode, false );
 		}
-		// ReadRankAI no longer knows this key (rotated or removed there): this site stops accepting it at once, so an
-		// old key never keeps working here. The settings page then asks for the current key.
-		if ( 401 === $out['code'] && 'unknown_key' === $out['error'] ) {
+		// ReadRankAI no longer has this key (rotated, disconnected or the agent deleted there, reason "revoked"): this
+		// site stops accepting it at once, so an old key never keeps working here. The settings page then asks for the
+		// current key. Any other refusal, and a 503 when ReadRankAI has a problem of its own, keeps the key (1.3.2).
+		if ( 401 === $out['code'] && 'unknown_key' === $out['error'] && 'revoked' === $out['reason'] ) {
 			self::forget();
+			$out['gone'] = true;
 			update_option(
 				self::STATUS_OPTION,
 				array(
@@ -233,7 +235,7 @@ class RRAI_Connect_Client {
 	 */
 	public static function connect() {
 		$result = self::send( 'connect', array( 'health' => self::health() ) );
-		if ( 'unknown_key' === $result['error'] ) {
+		if ( ! empty( $result['gone'] ) ) {
 			return $result; // The key was forgotten (send()); the stored outcome says so.
 		}
 		update_option(

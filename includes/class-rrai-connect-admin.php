@@ -186,6 +186,7 @@ class RRAI_Connect_Admin {
 		$texts = array(
 			'unreachable'   => __( 'ReadRankAI could not be reached from this site. Check that your host allows outgoing HTTPS requests, then click Check connection.', 'readrankai-connect' ),
 			'unknown_key'   => __( 'ReadRankAI does not know this key. It may have been rotated: copy the current key from Agent settings in ReadRankAI.', 'readrankai-connect' ),
+			'server_error'  => __( 'ReadRankAI had a problem of its own and could not check the key just now. The key stays on this site; click Check connection again in a few minutes.', 'readrankai-connect' ),
 			'bad_signature' => __( 'ReadRankAI refused the signature. Copy the key again from Agent settings in ReadRankAI. If it still fails, Agent settings shows the reason ReadRankAI found.', 'readrankai-connect' ),
 			'replay'        => __( 'ReadRankAI received the same message twice. Click Check connection.', 'readrankai-connect' ),
 			'site_mismatch' => __( 'This key belongs to an agent for a different website. Use the key of the agent connected to this site.', 'readrankai-connect' ),

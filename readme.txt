@@ -4,7 +4,7 @@ Tags: seo, schema, publishing, content, ai
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Connects your site to ReadRankAI Rank Agents: publish and schedule posts, fill S
 
 ReadRankAI Rank Agents write articles for your website and find fixes for the pages you have. This plugin lets an agent work with your site through one connection key instead of a WordPress application password.
 
-**This plugin needs a ReadRankAI account.** It does nothing on its own: it is the connection between your site and the Rank Agents in your ReadRankAI account at https://readrankai.com. The connection key comes from a Rank Agent, and Rank Agents are part of the paid Pro, Business and Agency plans. The free ReadRankAI plan has no Rank Agents, so it cannot connect this plugin. See "Is it free?" below for what each plan includes.
+**This plugin needs a ReadRankAI account.** It does nothing on its own: it is the connection between your site and the Rank Agents in your ReadRankAI account at https://readrankai.com. The connection key comes from a Rank Agent, and Rank Agents are part of the paid Pro, Business and Agency plans. The free ReadRankAI plan has no Rank Agents, so it cannot connect this plugin. See "Is it free?" below.
 
 With the plugin, an agent can:
 
@@ -24,6 +24,7 @@ With the plugin, an agent can:
 * Add Article and FAQ schema (JSON-LD) to the posts it writes. When Rank Math or Yoast is active they already print Article schema, so the plugin adds only the FAQ schema.
 * Read your existing posts, to suggest internal links and to refresh older articles.
 * Update an existing post you chose to refresh, keeping the version before it so one click in ReadRankAI puts it back.
+* Publish articles from the ReadRankAI Article Writer, and update a published post from the SEO Optimizer or GEO Optimizer, through the same connection.
 * Learn within a minute when a post is published, scheduled, moved to the trash, deleted or edited.
 * Apply the fixes you approve in the ReadRankAI Fix Center to a published post or page: the Rank Math or Yoast SEO title and description, image alt text, Article and FAQ schema, and the canonical address. Your site keeps a copy of every value a fix replaced, and one click in ReadRankAI puts it back. Alt text inside the content is saved as a new revision. On Elementor pages the fixes are made in Elementor's page data (alt text and heading levels).
 
@@ -76,9 +77,9 @@ Yes. The plugin connects your site to a Rank Agent in your ReadRankAI account (h
 
 = Is it free? =
 
-The plugin is free. The ReadRankAI service it connects to has a free plan and paid plans. Rank Agents, which this plugin works with, are in the paid plans: Pro (2 Rank Agents, 20 agent articles a month), Business (5 Rank Agents, 40 agent articles a month) and Agency (15 Rank Agents, 150 agent articles a month).
+The plugin is free. The ReadRankAI service it connects to has a free plan and paid plans. Rank Agents, which this plugin works with, are part of the paid Pro, Business and Agency plans. The free plan has no Rank Agents, so it cannot connect this plugin.
 
-The free plan has no Rank Agents, so it cannot connect this plugin. It includes the other ReadRankAI tools: SEO Optimizer and GEO Optimizer 3 times a day each, SEO Optimize Article, GEO Optimize Article and Fix This once a month each, and, once for the life of the account, 1 Article Writer preview, 1 AI Humanizer use, 2 Keyword Research searches, 1 Site Audit, 3 SEO Email Writer emails and 2 Content Repurposer uses, for 1 website.
+What each plan includes, with its current limits and prices: https://readrankai.com/pricing/
 
 = Which user are posts saved as? =
 
@@ -94,7 +95,7 @@ Yes. Posts get Article and FAQ schema from this plugin, and the SEO title and de
 
 = How do I stop it? =
 
-Click Disconnect in Settings, ReadRankAI Connect, or deactivate the plugin: from that moment signed requests are refused and the ReadRankAI Agent user has no role. When you rotate the key in ReadRankAI, the old key stops working there at once, and your site drops it the next time it hears from ReadRankAI that the key is gone (the next status message or daily health report, or when you click Check connection). Paste the new key to connect again.
+Click Disconnect in Settings, ReadRankAI Connect, or deactivate the plugin: from that moment signed requests are refused and the ReadRankAI Agent user has no role. When you rotate the key in ReadRankAI, the old key stops working there at once, and your site drops it the next time it hears from ReadRankAI that the key is gone (the next status message or daily health report, or when you click Check connection). Paste the new key to connect again. A temporary problem on ReadRankAI's side never removes the key.
 
 = What happens to my data when I delete the plugin? =
 
@@ -108,6 +109,11 @@ Deactivating keeps the settings, so activating again reconnects. Deleting the pl
 4. In ReadRankAI, the agent's Plugin settings show the site as connected, with the plugin version and the last contact.
 
 == Changelog ==
+
+= 1.3.2 =
+* The site drops its key only when ReadRankAI says the key was revoked (rotated, disconnected or its agent deleted). When ReadRankAI has a temporary problem of its own, the key stays and the settings page says to check again in a few minutes.
+* Readme: the plan details now point to the ReadRankAI pricing page instead of listing limits that change.
+* Readme: says the Article Writer and the SEO and GEO Optimizers publish through the same connection.
 
 = 1.3.1 =
 * ReadRankAI now works as its own ReadRankAI Agent user with content rights only, never as the administrator who connected. The user cannot change plugins, themes, users or settings, cannot delete anything, cannot save unfiltered HTML and cannot log in. Disconnect takes its role away at once; deleting the plugin deletes it. The administrator who connected stays the default author of new posts.
@@ -154,6 +160,9 @@ Deactivating keeps the settings, so activating again reconnects. Deleting the pl
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3.2 =
+A temporary problem on ReadRankAI's side no longer removes your connection key. Your connection and settings stay.
 
 = 1.3.1 =
 ReadRankAI now works as a ReadRankAI Agent user with content rights only, never as an administrator. Your connection stays; new posts keep the same default author.
