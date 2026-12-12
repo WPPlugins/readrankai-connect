@@ -3,7 +3,7 @@
  * Plugin Name:       ReadRankAI Connect
  * Plugin URI:        https://readrankai.com/rank-agents/
  * Description:       Connects this site to ReadRankAI Rank Agents with a signed connection key: publish and schedule posts, update an existing post with one-click rollback, fill Rank Math or Yoast fields, upload featured images, add Article and FAQ schema, apply the fixes you approve in the Fix Center (with one-click rollback), and report post status changes as they happen.
- * Version:           1.3.2
+ * Version:           1.3.3
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            ReadRankAI
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RRAI_CONNECT_VERSION', '1.3.2' );
+define( 'RRAI_CONNECT_VERSION', '1.3.3' );
 define( 'RRAI_CONNECT_FILE', __FILE__ );
 define( 'RRAI_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
 

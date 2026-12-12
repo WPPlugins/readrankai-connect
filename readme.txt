@@ -2,9 +2,9 @@
 Contributors: readrankai
 Tags: seo, schema, publishing, content, ai
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,10 @@ Deactivating keeps the settings, so activating again reconnects. Deleting the pl
 
 == Changelog ==
 
+= 1.3.3 =
+* Tested with WordPress 7.2.
+* Readme: screenshot 4 shows the agent's Plugin settings in ReadRankAI as they look now. Nothing else changes.
+
 = 1.3.2 =
 * The site drops its key only when ReadRankAI says the key was revoked (rotated, disconnected or its agent deleted). When ReadRankAI has a temporary problem of its own, the key stays and the settings page says to check again in a few minutes.
 * Readme: the plan details now point to the ReadRankAI pricing page instead of listing limits that change.
@@ -160,6 +164,9 @@ Deactivating keeps the settings, so activating again reconnects. Deleting the pl
 * First release.
 
 == Upgrade Notice ==
+
+= 1.3.3 =
+Tested with WordPress 7.2. Nothing changes in how the plugin works; your connection and settings stay.
 
 = 1.3.2 =
 A temporary problem on ReadRankAI's side no longer removes your connection key. Your connection and settings stay.
