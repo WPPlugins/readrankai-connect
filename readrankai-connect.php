@@ -3,8 +3,8 @@
  * Plugin Name:       ReadRankAI Connect
  * Plugin URI:        https://readrankai.com/rank-agents/
  * Description:       Connects this site to ReadRankAI Rank Agents with a signed connection key: publish and schedule posts, update an existing post with one-click rollback, fill Rank Math or Yoast fields, upload featured images, add Article and FAQ schema, apply the fixes you approve in the Fix Center (with one-click rollback), and report post status changes as they happen.
- * Version:           1.3.3
- * Requires at least: 6.2
+ * Version:           1.4.0
+ * Requires at least: 6.7
  * Requires PHP:      7.4
  * Author:            ReadRankAI
  * Author URI:        https://readrankai.com/
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RRAI_CONNECT_VERSION', '1.3.3' );
+define( 'RRAI_CONNECT_VERSION', '1.4.0' );
 define( 'RRAI_CONNECT_FILE', __FILE__ );
 define( 'RRAI_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -31,6 +31,12 @@ require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-events.php';
 require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-schema.php';
 require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-elementor.php';
 require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-fixes.php';
+require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-cache.php';
+require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-pages.php';
+require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-block.php';
+require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-owned.php';
+require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-clone.php';
+require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-clone-elementor.php';
 require_once RRAI_CONNECT_DIR . 'includes/class-rrai-connect-admin.php';
 
 /**
@@ -82,10 +88,24 @@ function rrai_connect_upgrade() {
 }
 add_action( 'init', 'rrai_connect_upgrade' );
 
+/**
+ * The ReadRankAI Agent role's rights change with some versions (1.4.0 adds page rights). Its version is kept apart from
+ * the plugin's and checked on every load, so an update sets the role once even though WordPress runs no activation
+ * then. Only a connected site has the role.
+ */
+function rrai_connect_role_check() {
+	if ( get_option( RRAI_Connect_Agent::ROLE_VERSION_OPTION ) !== RRAI_Connect_Agent::ROLE_VERSION && get_role( RRAI_Connect_Agent::ROLE ) ) {
+		RRAI_Connect_Agent::ensure_role();
+	}
+}
+add_action( 'init', 'rrai_connect_role_check', 11 );
+
 RRAI_Connect_Agent::init();
 RRAI_Connect_Rest::init();
 RRAI_Connect_Events::init();
 RRAI_Connect_Schema::init();
+RRAI_Connect_Pages::init();
+RRAI_Connect_Owned::init();
 if ( is_admin() ) {
 	RRAI_Connect_Admin::init();
 }

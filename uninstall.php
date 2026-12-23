@@ -5,7 +5,8 @@
  * the Article and FAQ schema it prints, and the saved copies used for rollbacks), the ReadRankAI Agent user and its
  * role. The media the agent uploaded go to the administrator who connected (or the first administrator); when there
  * is no such user, the agent user stays without a role rather than its media being deleted. Posts, images and the
- * fields of Rank Math or Yoast stay. The plugin uses no transients. On a multisite network every site is cleaned.
+ * fields of Rank Math or Yoast stay. Images ReadRankAI uploaded for pages keep _rrai_ai_image, their AI-made note (being
+ * honest that an image is AI-made must not disappear with the plugin); who approved it and when are removed. The plugin uses no transients. On a multisite network every site is cleaned.
  *
  * @package ReadRankAI_Connect
  */
@@ -81,12 +82,12 @@ function rrai_connect_uninstall_site( $agent ) {
 		}
 	}
 	remove_role( 'readrankai_agent' );
-	foreach ( array( 'rrai_connect_key', 'rrai_connect_user', 'rrai_connect_agent', 'rrai_connect_status', 'rrai_connect_queue', 'rrai_connect_db', 'rrai_connect_auth', 'rrai_connect_version' ) as $rrai_connect_option ) {
+	foreach ( array( 'rrai_connect_key', 'rrai_connect_user', 'rrai_connect_agent', 'rrai_connect_status', 'rrai_connect_queue', 'rrai_connect_db', 'rrai_connect_auth', 'rrai_connect_version', 'rrai_connect_role_version', 'rrai_connect_made', 'rrai_connect_made_version', 'rrai_connect_log' ) as $rrai_connect_option ) {
 		delete_option( $rrai_connect_option );
 	}
 	wp_clear_scheduled_hook( 'rrai_connect_retry' );
 	wp_clear_scheduled_hook( 'rrai_connect_health' );
-	foreach ( array( '_rrai_client_ref', '_rrai_schema', '_rrai_before', '_rrai_rolled', '_rrai_fix_before', '_rrai_fix_rolled' ) as $rrai_connect_meta ) {
+	foreach ( array( '_rrai_client_ref', '_rrai_schema', '_rrai_before', '_rrai_rolled', '_rrai_fix_before', '_rrai_fix_rolled', '_rrai_blocks', '_rrai_clone_template', '_rrai_clone_sum', '_rrai_approved_by', '_rrai_approved_gmt' ) as $rrai_connect_meta ) {
 		delete_post_meta_by_key( $rrai_connect_meta );
 	}
 	$rrai_connect_table = $wpdb->prefix . 'rrai_connect_nonces';

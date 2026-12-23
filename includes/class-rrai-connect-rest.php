@@ -6,7 +6,9 @@
  * reaches posts (post type "post"), media uploads, categories, tags, authors and the title, description and focus
  * keyword fields of Rank Math and Yoast; for the weekly site check it can read published posts and pages with their
  * SEO fields, image alt texts and headings; Fix Center fixes change only the fields listed in RRAI_Connect_Fixes.
- * No route returns post content or a post password, and password-protected posts are never read or changed.
+ * Since 1.4.0, /content/get returns the content of one published post or page, or of a draft ReadRankAI made, and the
+ * page routes of RRAI_Connect_Pages save draft pages (see that class for what they may touch). No route returns a
+ * post password, and password-protected posts are never read or changed.
  *
  * @package ReadRankAI_Connect
  */
@@ -50,6 +52,19 @@ class RRAI_Connect_Rest {
 		'/content/list'   => 'read',
 		'/fix/apply'      => 'edit_posts',
 		'/fix/rollback'   => 'edit_posts',
+		'/content/get'    => 'read',
+		'/styles'         => 'read',
+		'/media/list'     => 'upload_files',
+		'/media/page-image' => 'upload_files',
+		'/pages/save'     => 'edit_pages',
+		'/preview/link'   => 'edit_posts',
+		'/posts/unpublish' => 'edit_posts',
+		'/block/insert'   => 'edit_posts',
+		'/block/remove'   => 'edit_posts',
+		'/templates/list' => 'edit_pages',
+		'/templates/structure' => 'edit_pages',
+		'/pages/clone'   => 'edit_pages',
+		'/posts/remove'  => 'edit_posts', // Then delete_post for that one item (RRAI_Connect_Owned::allow_trash).
 	);
 	const KSES_REASON = 'kses';
 	const SEO_EXTRA   = array(
@@ -100,6 +115,15 @@ class RRAI_Connect_Rest {
 	}
 
 	/**
+	 * The nonce of the signed request being answered, or '' (the plugin's log names the request each change came from).
+	 *
+	 * @return string
+	 */
+	public static function request_nonce() {
+		return self::$nonce;
+	}
+
+	/**
 	 * The REST routes.
 	 */
 	public static function routes() {
@@ -115,6 +139,20 @@ class RRAI_Connect_Rest {
 			'/fix/rollback'   => 'fix_rollback',
 			'/posts/update'   => 'posts_update',
 			'/posts/rollback' => 'posts_rollback',
+			// 1.4.0: pages in the site's design (RRAI_Connect_Pages).
+			'/content/get'    => array( 'RRAI_Connect_Pages', 'content_get' ),
+			'/styles'         => array( 'RRAI_Connect_Pages', 'styles' ),
+			'/media/list'     => array( 'RRAI_Connect_Pages', 'media_list' ),
+			'/media/page-image' => 'page_image',
+			'/pages/save'     => array( 'RRAI_Connect_Pages', 'pages_save' ),
+			'/preview/link'   => array( 'RRAI_Connect_Pages', 'preview_link' ),
+			'/posts/unpublish' => array( 'RRAI_Connect_Pages', 'unpublish' ),
+			'/block/insert'   => array( 'RRAI_Connect_Block', 'insert' ),
+			'/block/remove'   => array( 'RRAI_Connect_Block', 'remove' ),
+			'/posts/remove'  => array( 'RRAI_Connect_Owned', 'remove' ),
+			'/templates/list' => array( 'RRAI_Connect_Clone', 'templates_list' ),
+			'/templates/structure' => array( 'RRAI_Connect_Clone', 'templates_structure' ),
+			'/pages/clone'   => array( 'RRAI_Connect_Clone', 'clone_page' ),
 		);
 		foreach ( $routes as $route => $method ) {
 			register_rest_route(
@@ -122,7 +160,7 @@ class RRAI_Connect_Rest {
 				$route,
 				array(
 					'methods'             => 'POST',
-					'callback'            => array( __CLASS__, $method ),
+					'callback'            => is_array( $method ) ? $method : array( __CLASS__, $method ),
 					'permission_callback' => array( __CLASS__, 'verify' ),
 				)
 			);
@@ -368,7 +406,7 @@ class RRAI_Connect_Rest {
 	 * @param WP_REST_Request $request Request.
 	 * @return array
 	 */
-	private static function params( $request ) {
+	public static function params( $request ) {
 		$json = $request->get_json_params();
 		return is_array( $json ) ? $json : array();
 	}
@@ -550,7 +588,7 @@ class RRAI_Connect_Rest {
 	 * @param string $post_type post or attachment.
 	 * @return WP_Post|null
 	 */
-	private static function find_ref( $ref, $post_type ) {
+	public static function find_ref( $ref, $post_type ) {
 		if ( '' === $ref ) {
 			return null;
 		}
@@ -572,7 +610,7 @@ class RRAI_Connect_Rest {
 	 * @param mixed $value Value sent.
 	 * @return string
 	 */
-	private static function ref( $value ) {
+	public static function ref( $value ) {
 		return ( is_string( $value ) && preg_match( '/^[A-Za-z0-9_-]{1,64}$/', $value ) ) ? $value : '';
 	}
 
@@ -583,7 +621,7 @@ class RRAI_Connect_Rest {
 	 * @param int   $max   Maximum length.
 	 * @return string
 	 */
-	private static function text( $value, $max ) {
+	public static function text( $value, $max ) {
 		if ( ! is_string( $value ) ) {
 			return '';
 		}
@@ -819,6 +857,9 @@ class RRAI_Connect_Rest {
 			return new WP_Error( 'rrai_save_failed', $saved->get_error_message(), array( 'status' => 422 ) );
 		}
 		$post_id = (int) $saved;
+		if ( '' !== $ref && 0 === $id ) {
+			RRAI_Connect_Owned::add( $post_id, $ref ); // The plugin's own record of what ReadRankAI made.
+		}
 
 		if ( null !== $tags && ( $tags || ! $skipped['tags'] ) ) { // Only skipped tags: the post keeps the tags it has.
 			wp_set_post_tags( $post_id, $tags, false );
@@ -1176,6 +1217,83 @@ class RRAI_Connect_Rest {
 		if ( $old ) {
 			return self::media_reply( $old->ID, true );
 		}
+		$id = self::upload_image( $p, 'featured-image' );
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		if ( '' !== $ref ) {
+			update_post_meta( $id, self::REF_META, $ref );
+		}
+		return self::media_reply( $id, false );
+	}
+
+	/**
+	 * Route /media/page-image (1.4.0, agreed with ReadRankAI's Citation Engine): an image made by AI for a page, after
+	 * the site owner approved it in ReadRankAI. The same rules as /media (a real JPEG, PNG, WebP or GIF of the type sent,
+	 * at most 8 MB, saved to the media library), plus: alt text, client_ref and approved_by are required. approved_by
+	 * can only be account_owner: the image records the role and the date, never a name or an email, because image
+	 * details on a WordPress site can be public. The image is marked as made by AI (_rrai_ai_image), approved by the
+	 * account owner (_rrai_approved_by) on a date in UTC (_rrai_approved_gmt, YYYY-MM-DD). A retry with the same
+	 * client_ref answers the image saved before.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return array|WP_Error
+	 */
+	public static function page_image( $request ) {
+		if ( ! current_user_can( 'upload_files' ) ) {
+			return new WP_Error( 'rrai_forbidden', 'The ReadRankAI Agent user cannot upload files.', array( 'status' => 403 ) );
+		}
+		$p   = self::params( $request );
+		$ref = self::ref( isset( $p['client_ref'] ) ? $p['client_ref'] : '' );
+		if ( '' === $ref ) {
+			return new WP_Error( 'rrai_invalid', 'A page image needs a client_ref.', array( 'status' => 400 ) );
+		}
+		// Checked before anything else, a retry included, so a name or an email never reaches the site's data.
+		if ( ! isset( $p['approved_by'] ) || 'account_owner' !== $p['approved_by'] ) {
+			return new WP_Error( 'rrai_invalid', 'approved_by must be account_owner: the image records only that the account owner approved it, and the date (never a name or an email).', array( 'status' => 400 ) );
+		}
+		$old = self::find_ref( $ref, 'attachment' );
+		if ( $old ) {
+			return self::page_image_reply( $old->ID, true );
+		}
+		$alt = isset( $p['alt'] ) ? self::text( $p['alt'], 250 ) : '';
+		if ( '' === trim( $alt ) ) {
+			return new WP_Error( 'rrai_invalid', 'A page image needs alt text.', array( 'status' => 400 ) );
+		}
+		$id = self::upload_image( $p, 'page-image' );
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		update_post_meta( $id, self::REF_META, $ref );
+		update_post_meta( $id, '_rrai_ai_image', '1' );
+		update_post_meta( $id, '_rrai_approved_by', 'account_owner' );
+		update_post_meta( $id, '_rrai_approved_gmt', gmdate( 'Y-m-d' ) ); // The date only, in UTC.
+		return self::page_image_reply( $id, false );
+	}
+
+	/**
+	 * The reply of /media/page-image: /media's, plus ai and approved_by.
+	 *
+	 * @param int  $id     Attachment id.
+	 * @param bool $reused Saved by an earlier request with the same client_ref.
+	 * @return array
+	 */
+	private static function page_image_reply( $id, $reused ) {
+		$out                         = self::media_reply( $id, $reused );
+		$out['media']['ai']          = '1' === get_post_meta( $id, '_rrai_ai_image', true );
+		$out['media']['approved_by'] = (string) get_post_meta( $id, '_rrai_approved_by', true );
+		return $out;
+	}
+
+	/**
+	 * Saves an image sent as base64 (mime, data, filename, alt, caption) to the media library, for /media and
+	 * /media/page-image: only JPEG, PNG, WebP and GIF, at most 8 MB, and the bytes must be a whole image of the type sent.
+	 *
+	 * @param array  $p       Body.
+	 * @param string $default File name when none is sent.
+	 * @return int|WP_Error Attachment id.
+	 */
+	private static function upload_image( $p, $default ) {
 		// Only four image types. The extension comes from this list, never from the request.
 		$mime = isset( $p['mime'] ) && is_string( $p['mime'] ) ? $p['mime'] : '';
 		if ( ! isset( self::IMAGE_TYPES[ $mime ] ) ) {
@@ -1190,7 +1308,7 @@ class RRAI_Connect_Rest {
 		$name = sanitize_file_name( isset( $p['filename'] ) && is_string( $p['filename'] ) ? $p['filename'] : '' );
 		$name = preg_replace( '/\.[A-Za-z0-9]+$/', '', $name );
 		$name = preg_replace( '/[^A-Za-z0-9_-]+/', '-', (string) $name );
-		$name = ( '' !== trim( $name, '-' ) ? substr( trim( $name, '-' ), 0, 80 ) : 'featured-image' ) . '.' . $ext;
+		$name = ( '' !== trim( $name, '-' ) ? substr( trim( $name, '-' ), 0, 80 ) : $default ) . '.' . $ext;
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -1247,10 +1365,7 @@ class RRAI_Connect_Rest {
 				)
 			);
 		}
-		if ( '' !== $ref ) {
-			update_post_meta( $id, self::REF_META, $ref );
-		}
-		return self::media_reply( $id, false );
+		return $id;
 	}
 
 	/**

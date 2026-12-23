@@ -1,20 +1,20 @@
 === ReadRankAI Connect ===
 Contributors: readrankai
 Tags: seo, schema, publishing, content, ai
-Requires at least: 6.2
+Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.3
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connects your site to ReadRankAI Rank Agents: publish and schedule posts, fill SEO fields, add images and schema, apply fixes you approve.
+Connects your site to ReadRankAI Rank Agents, which publish posts, create draft pages in the design of your site, and apply the fixes you approve.
 
 == Description ==
 
 ReadRankAI Rank Agents write articles for your website and find fixes for the pages you have. This plugin lets an agent work with your site through one connection key instead of a WordPress application password.
 
-**This plugin needs a ReadRankAI account.** It does nothing on its own: it is the connection between your site and the Rank Agents in your ReadRankAI account at https://readrankai.com. The connection key comes from a Rank Agent, and Rank Agents are part of the paid Pro, Business and Agency plans. The free ReadRankAI plan has no Rank Agents, so it cannot connect this plugin. See "Is it free?" below.
+**This plugin needs a ReadRankAI account.** It does nothing on its own: it is the connection between your site and the Rank Agents in your ReadRankAI account at https://readrankai.com. The connection key comes from a Rank Agent, and Rank Agents are part of the paid Pro, Business and Agency plans. The Free and Starter plans have no Rank Agents, so on those plans the plugin cannot connect. See "Is it free?" below.
 
 With the plugin, an agent can:
 
@@ -27,20 +27,30 @@ With the plugin, an agent can:
 * Publish articles from the ReadRankAI Article Writer, and update a published post from the SEO Optimizer or GEO Optimizer, through the same connection.
 * Learn within a minute when a post is published, scheduled, moved to the trash, deleted or edited.
 * Apply the fixes you approve in the ReadRankAI Fix Center to a published post or page: the Rank Math or Yoast SEO title and description, image alt text, Article and FAQ schema, and the canonical address. Your site keeps a copy of every value a fix replaced, and one click in ReadRankAI puts it back. Alt text inside the content is saved as a new revision. On Elementor pages the fixes are made in Elementor's page data (alt text and heading levels).
+* Create pages as drafts, in WordPress blocks that take your theme's colors and fonts. You publish them yourself in WordPress; ReadRankAI cannot publish a page.
+* Make a new draft page in the design of a page you choose ("copy the look, replace the words"), with the block editor or Elementor: the same sections, colors, fonts and buttons, with new words, and images from your media library or, when nothing there fits, a new image ReadRankAI uploads to your media library with alt text. Such an image is recorded on your site as made by AI, with who approved it and when. If ReadRankAI writes the same page again (for example after a design check), it updates that draft instead of making a new one. A table on the page you choose is copied in its own design with new cells and as many rows as needed. A new table (prices or a comparison, for example) can be added after any section, in your theme's table style; on Elementor pages it goes in a Text Editor widget. Shortcodes are never put in the new words (the title, headings, paragraphs, buttons and table cells): one sent is taken out, and ReadRankAI tells you where it was. The page you choose is only read, never changed. A page that holds anything the copy does not fully understand (a third-party block, an HTML block, a shortcode, a form, a table with merged cells or an image in a cell, an Elementor widget your site does not have) is marked as not copyable, with the reason, and is never copied by guess. Shared parts such as a synced pattern or a form used on several pages stay shared.
+* Show a draft page or post it made through a private preview link that works for 30 minutes, so ReadRankAI can check the draft against your page before you see it.
+* Add an answer, FAQ or table block to a published post or page at a place you approve, and remove it again: the page is then exactly as it was. If you edited the block in WordPress since, it is not removed; ReadRankAI asks you first. Not yet on pages built with Elementor.
+* Take a post or page it made off your site: unpublish it (back to a draft) or move it to the Trash, where you can restore it. It never deletes anything for good, and it never unpublishes or trashes posts or pages it did not make.
+* After a change to a published post or page, clear that page in LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache or SiteGround Optimizer when one of them is active, so visitors see the change.
+
+FAQ schema follows the FAQ on the page: the plugin prints FAQPage only for questions and answers that are visible in the post or page now, so a question you edit or remove in WordPress drops out of the schema at once. When another plugin already prints FAQPage or Article schema for a page, this plugin prints no second one.
 
 = The ReadRankAI Agent user =
 
-Connecting lets ReadRankAI create and edit posts, pages and media as the ReadRankAI Agent user, which the plugin adds to your site when you click Connect. ReadRankAI never acts as an administrator. The user has its own role, ReadRankAI Agent, with content rights only: write and publish posts, edit posts, pages and media (also those of other authors, so fixes can reach your existing pages and images), upload files and read private posts (so a post you made private shows as private in ReadRankAI, not as deleted; of another author's private post it sees only the status, and it cannot edit it). It cannot change plugins, themes, users or settings, cannot delete anything, cannot create categories, cannot save scripts, iframes or other unfiltered HTML, and cannot log in (no password login, no application passwords, no password reset). Even if someone gives this user more rights, the plugin lets it use only the ones above. Disconnect takes its role away immediately, and deleting the plugin deletes the user.
+Connecting lets ReadRankAI create and edit posts, pages and media as the ReadRankAI Agent user, which the plugin adds to your site when you click Connect. ReadRankAI never acts as an administrator. The user has its own role, ReadRankAI Agent, with content rights only: write and publish posts, edit posts, pages and media (also those of other authors, so fixes can reach your existing pages and images), upload files and read private posts (so a post you made private shows as private in ReadRankAI, not as deleted; of another author's private post it sees only the status, and it cannot edit it). It cannot change plugins, themes, users or settings, cannot publish pages (pages it makes stay drafts until you publish them), cannot delete anything (see below for the one exception: moving its own posts and pages to the Trash), cannot create categories, cannot save scripts, iframes or other unfiltered HTML, and cannot log in (no password login, no application passwords, no password reset). Even if someone gives this user more rights, the plugin lets it use only the ones above. Disconnect takes its role away immediately, and deleting the plugin deletes the user.
 
-New posts are saved with the administrator who clicked Connect as their author, unless the agent is set to publish as another author.
+New posts and pages are saved with the administrator who clicked Connect as their author, unless the agent is set to publish as another author.
+
+The one exception to "cannot delete anything": when you ask ReadRankAI to remove a post or page it made, the plugin lets the ReadRankAI Agent user move that one item to the Trash, and only while it answers that signed request. The item must carry ReadRankAI's reference and be in the plugin's own record of what ReadRankAI made, with the same reference. It is never deleted for good, so you can restore it from the Trash. When your site empties the Trash at once (EMPTY_TRASH_DAYS set to 0), nothing is trashed: the item is unpublished to a draft instead, and ReadRankAI says so. Every unpublish and every move to the Trash is written to a log on your site (time, item, title, ReadRankAI's reference, status before and after).
 
 Because the ReadRankAI Agent user cannot save unfiltered HTML, WordPress checks everything it saves (kses). When a post you already have holds HTML this user cannot save, such as an embedded iframe or a script, ReadRankAI does not change its title, content or excerpt, so nothing in it is stripped; it says so, and changes only the SEO fields, schema or image alt text. Password-protected posts are never read or changed.
 
-What the key can reach: posts (the "post" type), media uploads, categories, tags, the list of authors (id and display name) and the SEO fields above. For the weekly site check it can also read, never change, your published posts and pages with their SEO title, description, canonical and robots settings, image alt texts and headings. It changes a page only for a fix you approved in the Fix Center (the fields listed above). No answer of the plugin carries the full text of a post or page or a post password (see External services for exactly what is read).
+What the key can reach: posts (the "post" type), the draft pages ReadRankAI makes, media uploads, categories, tags, the list of authors (id and display name) and the SEO fields above. For the weekly site check it can also read, never change, your published posts and pages with their SEO title, description, canonical and robots settings, image alt texts and headings. It changes an existing page only for a fix you approved in the Fix Center (the fields listed above) or a ReadRankAI block you approved. It reads the full content of a post or page only when ReadRankAI asks for that one item, and only of published posts and pages and of the drafts ReadRankAI made: never another person's draft, a pending, scheduled or private post, a password-protected post or a post password (see External services for exactly what is read).
 
 Every request between your site and ReadRankAI is signed with the key (HMAC-SHA256 with a timestamp), and each signed request can be used only once. Requests older than five minutes are refused.
 
-The plugin adds no ads, no notices outside its own settings page, and nothing visible on your site apart from the schema in the page head.
+The plugin adds no ads, no notices outside its own settings page, and nothing visible on your site apart from the schema in the page head and the ReadRankAI blocks you approved. Draft pages are not visible until you publish them. A preview link shows one draft to whoever opens the link, for 30 minutes after ReadRankAI asked for it; search engines are told not to index it, it is never cached, and it shows no admin bar. ReadRankAI uses it to check the draft.
 
 == External services ==
 
@@ -54,9 +64,10 @@ The plugin sends these messages to https://readrankai.com/wp-connect.php, each s
 
 After Connect, ReadRankAI also reads and writes posts and pages through this plugin's REST routes (under /wp-json/readrankai/v1/), with requests signed with the key. Before Connect the routes answer nothing.
 
-* What it reads, only for what the agent asks: the titles, excerpts, addresses, dates, word counts, authors (id and display name), categories, tags, featured images and SEO fields of posts and pages; from the content of published posts and pages, the text of every heading and every image with its address, alt text and caption; the names of the categories and tags; the id and display name of each user who can publish posts; and which pages are the front page and the posts page. The answers never carry the full text of a post or page or a post password, and nothing from the content or excerpt of a password-protected post.
-* What it writes: the posts it creates (title, content, excerpt, SEO fields, featured image and schema), the posts you chose to refresh, and the fixes you approve. Your site keeps a copy of each value it replaces, so one click in ReadRankAI puts it back.
-* Why: to write and publish the articles, suggest internal links, refresh older posts and find and apply fixes.
+* What it reads, only for what the agent asks: the titles, excerpts, addresses, dates, word counts, authors (id and display name), categories, tags, featured images and SEO fields of posts and pages; from the content of published posts and pages, the text of every heading and every image with its address, alt text and caption; the names of the categories and tags; the id and display name of each user who can publish posts; and which pages are the front page and the posts page. Since 1.4.0 also, each only when the agent asks for it: the full content of one published post or page, or of a draft ReadRankAI made (its block markup, and for an Elementor page its Elementor data and page settings); your site's look (the active theme's name and version, the global settings and styles WordPress computes from theme.json, and with Elementor the kit's global colors, fonts and button style); the media library list (address, title, alt text, caption, size and type of each image); and your published pages and saved patterns as possible designs for new pages, with their sections, word counts and the text of each part. The answers never carry a post password, and nothing from a password-protected post, another person's draft, or a pending, scheduled or private post.
+* What it writes: the posts it creates (title, content, excerpt, SEO fields, featured image and schema), the draft pages it creates, the posts you chose to refresh, the fixes you approve and the ReadRankAI blocks you approve; it unpublishes or moves to the Trash only posts and pages it made, when you ask. Your site keeps a copy of each value it replaces and of each page as it was before a block, so one click in ReadRankAI puts it back.
+* The preview link: ReadRankAI opens it from its own server to check a draft against the page whose design it copies (the sections, words and images as a visitor would get them), together with that page's public address and the images on the draft.
+* Why: to write and publish the articles, make draft pages that look like your site, suggest internal links, refresh older posts and find and apply fixes.
 
 ReadRankAI's terms of service: https://readrankai.com/terms-of-service/
 ReadRankAI's privacy policy: https://readrankai.com/privacy-policy/
@@ -77,7 +88,7 @@ Yes. The plugin connects your site to a Rank Agent in your ReadRankAI account (h
 
 = Is it free? =
 
-The plugin is free. The ReadRankAI service it connects to has a free plan and paid plans. Rank Agents, which this plugin works with, are part of the paid Pro, Business and Agency plans. The free plan has no Rank Agents, so it cannot connect this plugin.
+The plugin is free. The ReadRankAI service it connects to has a free plan and paid plans. Rank Agents, which this plugin works with, are part of the paid Pro, Business and Agency plans. The Free and Starter plans have no Rank Agents, so on those plans the plugin cannot connect: install it once you have a Rank Agent.
 
 What each plan includes, with its current limits and prices: https://readrankai.com/pricing/
 
@@ -99,7 +110,7 @@ Click Disconnect in Settings, ReadRankAI Connect, or deactivate the plugin: from
 
 = What happens to my data when I delete the plugin? =
 
-Deactivating keeps the settings, so activating again reconnects. Deleting the plugin removes everything it stored: the key and its settings, its scheduled events, its table of used request ids, the ReadRankAI reference on posts, the Article and FAQ schema it printed, the saved copies used for rollbacks, and the ReadRankAI Agent user with its role (the images it uploaded go to the administrator who connected). Your posts, images and the fields of your SEO plugin stay.
+Deactivating keeps the settings, so activating again reconnects. Deleting the plugin removes everything it stored: the key and its settings, its scheduled events, its table of used request ids, the ReadRankAI reference on posts, the Article and FAQ schema it printed, the saved copies used for rollbacks, the record of the posts and pages it made, the copies of pages from before a ReadRankAI block, who approved the images it uploaded for pages and when, its log of unpublish and trash, and the ReadRankAI Agent user with its role (the images it uploaded go to the administrator who connected). Your posts, pages, images and the fields of your SEO plugin stay, and so do ReadRankAI blocks already in your posts and pages: they are ordinary WordPress group blocks. Images ReadRankAI added keep a small note that marks them as AI-made.
 
 == Screenshots ==
 
@@ -109,6 +120,18 @@ Deactivating keeps the settings, so activating again reconnects. Deleting the pl
 4. In ReadRankAI, the agent's Plugin settings show the site as connected, with the plugin version and the last contact.
 
 == Changelog ==
+
+= 1.4.0 =
+* Needs WordPress 6.7 or later (for the text replacement of WordPress's HTML API). Sites on an older WordPress keep 1.3.3, which keeps working with ReadRankAI.
+* Draft pages: ReadRankAI can create pages as drafts in WordPress blocks. You publish them in WordPress; ReadRankAI cannot publish a page.
+* Pages in your site's design: a new draft page can copy the look of a page you choose (block editor or Elementor), with new words, and images from your media library or a new image ReadRankAI uploads with alt text when nothing there fits, recorded as made by AI with who approved it. Writing the same page again updates its draft, so retries never leave extra drafts. Tables are copied with new cells, and a new table can be added after any section. Shortcodes are taken out of the new words, table cells included, and ReadRankAI tells you where each one was. The page you choose is never changed. Pages the copy does not fully understand are marked as not copyable, with the reason.
+* ReadRankAI can now read, when it asks for one item: the full content of a published post or page or of its own draft, your site's global styles and Elementor kit, and the media library list. See External services.
+* A private preview link for ReadRankAI's drafts: 30 minutes, not indexed, never cached.
+* The ReadRankAI block: an answer, FAQ or table block added to a published post or page at a place you approve, and removed again so the page is exactly as before. A block you edited is not removed without asking you. Elementor pages get it in a later version.
+* Unpublish and move to the Trash, for posts and pages ReadRankAI made only, never a permanent delete; each is logged on your site.
+* FAQ schema follows the FAQ visible on the page, and no second FAQPage or Article schema is printed when another plugin prints one.
+* After ReadRankAI changes a published post or page, that page is cleared in LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Super Cache or SiteGround Optimizer.
+* The suggested text for your privacy policy (Settings, Privacy) now says what 1.4.0 reads.
 
 = 1.3.3 =
 * Tested with WordPress 7.2.
@@ -164,6 +187,9 @@ Deactivating keeps the settings, so activating again reconnects. Deleting the pl
 * First release.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Draft pages in your site's design, the removable ReadRankAI block, and unpublish or trash for ReadRankAI's own posts and pages. Needs WordPress 6.7 or later. Your connection and settings stay.
 
 = 1.3.3 =
 Tested with WordPress 7.2. Nothing changes in how the plugin works; your connection and settings stay.

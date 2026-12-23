@@ -23,6 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 class RRAI_Connect_Agent {
 
 	const ROLE        = 'readrankai_agent';
+	// The role's version: when the stored one differs, the role is set to exactly CAPS once (rrai_connect_role_check).
+	const ROLE_VERSION        = '2';
+	const ROLE_VERSION_OPTION = 'rrai_connect_role_version';
 	const LOGIN       = 'readrankai-agent';
 	const USER_OPTION = 'rrai_connect_agent';   // The agent user's id.
 	const MARK_META   = '_rrai_connect_agent';  // Marks the user this plugin made (never another user with that login).
@@ -93,6 +96,7 @@ class RRAI_Connect_Agent {
 		$role = get_role( self::ROLE );
 		if ( ! $role ) {
 			add_role( self::ROLE, 'ReadRankAI Agent', array_fill_keys( self::CAPS, true ) );
+			update_option( self::ROLE_VERSION_OPTION, self::ROLE_VERSION );
 			return;
 		}
 		foreach ( array_keys( (array) $role->capabilities ) as $cap ) {
@@ -105,6 +109,7 @@ class RRAI_Connect_Agent {
 				$role->add_cap( $cap );
 			}
 		}
+		update_option( self::ROLE_VERSION_OPTION, self::ROLE_VERSION );
 	}
 
 	/**
